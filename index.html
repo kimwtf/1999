@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>1999</title>
+
+<!-- ✅ Bookk Myungjo 폰트 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bookk+Myungjo:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{ --fxOpacity: .28; }
+  html,body{
+    height:100%; margin:0; background:#000; overflow:hidden;
+    font-family:'Bookk Myungjo',"Noto Serif KR","Apple SD Gothic Neo",serif;
+    color:#fff;
+  }
+
+  /* ===== 비디오 ===== */
+  #bgVideo{
+    position:fixed; inset:0; width:100%; height:100%;
+    object-fit:cover; background:#000; z-index:0;
+  }
+
+  /* ===== FX 레이어 ===== */
+  .fx-layer{position:fixed;inset:0;pointer-events:none;}
+  .noise{
+    z-index:2; opacity:calc(var(--fxOpacity)*.35);
+    background-image:radial-gradient(rgba(255,255,255,.06),rgba(0,0,0,0)60%);
+    mix-blend-mode:overlay; animation:noiseShift .18s steps(2,end) infinite;
+  }
+  @keyframes noiseShift{to{transform:translate(6px,10px)}}
+
+  .scanlines{
+    z-index:3; opacity:calc(var(--fxOpacity)*.35);
+    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.06)0 1px,transparent 1px 3px);
+    mix-blend-mode:overlay; animation:scan 6s linear infinite;
+  }
+  @keyframes scan{to{transform:translateY(2px)}}
+
+  .vignette{
+    z-index:4;
+    background:radial-gradient(110vmax 80vmax at 50% 50%,transparent 55%,rgba(0,0,0,.45)80%,rgba(0,0,0,.75));
+  }
+
+  .gridFloor{
+    position:fixed;left:0;right:0;bottom:0;height:26vh;z-index:1;pointer-events:none;
+    background:
+      linear-gradient(to top,rgba(0,0,0,.75),transparent 80%),
+      repeating-linear-gradient(to right,rgba(0,255,255,.18)0 2px,transparent 2px 8px),
+      repeating-linear-gradient(to top,rgba(255,0,255,.14)0 2px,transparent 2px 10px);
+    opacity:calc(var(--fxOpacity)*.85);mix-blend-mode:overlay;
+  }
+
+  /* ===== 낙하 텍스트 ===== */
+  .fallingText{
+    position:fixed;top:-12vh;left:10vw;z-index:6;
+    font-family:'Bookk Myungjo',"Noto Serif KR",serif;
+    font-size:1.06rem;letter-spacing:.01em;white-space:nowrap;
+    background:linear-gradient(90deg,#00ffff,#dfffff,#ff00ff);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    text-shadow:0 0 18px rgba(0,255,255,.75),
+                 0 0 36px rgba(255,0,255,.45),
+                 1px 0 rgba(0,255,255,.65),
+                 -1px 0 rgba(255,0,255,.45);
+    filter:contrast(1.12)saturate(1.08)brightness(1.02)blur(.08px);
+    opacity:0;will-change:transform,opacity;
+    animation:fall 2.8s linear forwards,glitch 1.2s steps(2,end) infinite;
+  }
+  .fallingText::after{
+    content:attr(data-text);position:absolute;inset:0;
+    -webkit-text-fill-color:transparent;background:inherit;-webkit-background-clip:text;
+    filter:blur(5px)brightness(1.35);opacity:.35;animation:trailLag 2.8s linear forwards;
+  }
+
+  @keyframes trailLag{0%{transform:translateY(-2vh);opacity:.1}60%{opacity:.35}100%{transform:translateY(3vh);opacity:0}}
+  @keyframes fall{0%{transform:translateY(-10vh)scale(.86);opacity:0}
+    12%{opacity:1}60%{transform:translateY(60vh)scale(1.04);opacity:1}
+    82%{transform:translateY(85vh)scale(1.08);opacity:.85}
+    100%{transform:translateY(112vh)scale(.95);opacity:0}}
+  @keyframes glitch{20%{transform:translateX(.4px)}40%{transform:translateX(-.6px)}60%{transform:translateX(.3px)}80%{transform:translateX(-.5px)}}
+
+  @media(max-width:820px){.fallingText{font-size:1rem}}
+
+  /* ===== 뒤로가기 버튼 ===== */
+  .backBtn{
+    position:fixed; left:1.2rem; top:1.2rem; z-index:10;
+    padding:.5rem 1.2rem;
+    border-radius:999px;
+    border:1px solid rgba(0,255,255,.35);
+    background:
+      linear-gradient(180deg,rgba(0,8,14,.55),rgba(0,0,0,.35)),
+      radial-gradient(60% 140% at 20% 0%, rgba(255,0,255,.2), transparent 60%);
+    color:#dff; font-weight:700; font-size:1rem; letter-spacing:.08em;
+    text-shadow:0 0 12px rgba(0,255,255,.55), 0 0 18px rgba(255,0,255,.35);
+    box-shadow:
+      0 0 22px rgba(0,255,255,.22),
+      inset 0 0 10px rgba(0,255,255,.12);
+    backdrop-filter: blur(8px) saturate(120%);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    mix-blend-mode:screen;
+    cursor:pointer; user-select:none;
+    font-family:'Bookk Myungjo',"Noto Serif KR",serif;
+    transition:all .25s ease;
+  }
+  .backBtn:hover{
+    border-color:rgba(255,0,255,.6);
+    box-shadow:0 0 28px rgba(255,0,255,.32), inset 0 0 12px rgba(0,255,255,.18);
+    transform:translateY(-1px);
+  }
+  .backBtn:active{ transform:translateY(0); }
+</style>
+</head>
+<body>
+  <video id="bgVideo" src="video.mov" autoplay loop muted playsinline></video>
+
+  <div class="fx-layer noise"></div>
+  <div class="fx-layer scanlines"></div>
+  <div class="fx-layer vignette"></div>
+  <div class="gridFloor"></div>
+
+  <!-- 🔹 뒤로가기 버튼 -->
+  <button id="btnBack" class="backBtn" type="button">뒤로가기</button>
+
+<script>
+/* ===== 비디오 사운드: 첫 사용자 입력 시만 언뮤트 ===== */
+const bgVideo=document.getElementById('bgVideo');
+async function ensurePlay(){try{if(bgVideo.paused)await bgVideo.play();}catch(e){}}
+ensurePlay();
+function unlockAudioOnce(){
+  bgVideo.muted=false; bgVideo.volume=1.0; bgVideo.play().catch(()=>{});
+  window.removeEventListener('pointerdown',unlockAudioOnce,true);
+  window.removeEventListener('keydown',unlockAudioOnce,true);
+}
+window.addEventListener('pointerdown',unlockAudioOnce,true);
+window.addEventListener('keydown',unlockAudioOnce,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){ensurePlay();}});
+
+/* ===== 낙하 글 효과 ===== */
+const lines=[
+"2000년대생인 내가 직접 경험하지 못한 시절이지만, 세기말 감성이라는 단어를 들으면 떠오르는 이미지가 있다.",
+"반짝이는 노래방, 사이버 전사처럼 꾸민 가수들, 은빛과 청록이 번쩍이는 그래픽, 그리고 종말이 다가온다는 불안한 공기.",
+"노래방은 그 시절 감각의 상징적인 장소였다.",
+"입구에는 영화 <에일리언>에서 튀어나온 듯한 괴생명체 조형물이 벽을 가득 채우고 있었다.",
+"모든 문틀과 거울은 뒤틀린 곡선을 따라 흘렀고, 붉은빛과 보라빛 조명이 공간 전체를 물들였다.",
+"이 과잉된 비주얼은 무대와 그래픽 디자인 전반에 반복되었다.",
+"은빛 메탈릭, 청록, 피색과 보라는 ‘미래’와 ‘종말’을 동시에 상징하는 색채였다.",
+"이런 시각적 불안은 영화와 애니메이션 속에서도 증폭되었다.",
+"그 시대의 과장된 미감은 지금도 ‘세기말 같다’는 말로 살아남았다."
+];
+const removalMs=2800,loopCycle=lines.length*1000;
+function dropLine(text,delay){
+  setTimeout(()=>{
+    const el=document.createElement('div');
+    el.className='fallingText';
+    el.textContent=text;
+    el.setAttribute('data-text',text);
+    el.style.left=(Math.random()*84+8).toFixed(2)+'vw';
+    el.style.transform+=` rotate(${(Math.random()*1.6-0.8).toFixed(2)}deg)`;
+    setTimeout(()=>el.remove(),removalMs);
+    document.body.appendChild(el);
+  },delay);
+}
+lines.forEach((line,i)=>{
+  dropLine(line,i*700+Math.random()*320);
+  setInterval(()=>dropLine(line,Math.random()*560),loopCycle);
+});
+
+/* ===== 뒤로가기 동작 ===== */
+(function(){
+  const btn=document.getElementById('btnBack');
+  function goBack(){
+    if(history.length>1){ history.back(); }
+    else if(document.referrer){ location.href=document.referrer; }
+    else{ alert('돌아갈 페이지가 없어요 : )'); }
+  }
+  btn?.addEventListener('click',goBack);
+})();
+</script>
+</body>
+</html>
